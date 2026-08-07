@@ -57,7 +57,7 @@ async def _openai_complete(messages: list[dict]) -> str:
         return response.choices[0].message.content or ""
     except Exception as exc:
         log.error("OpenAI error: %s", exc)
-        return f"[LLM error: {exc}]"
+        return "I'm sorry, I encountered an error processing your request. Please try again."
 
 
 async def _ollama_complete(messages: list[dict]) -> str:
@@ -72,4 +72,4 @@ async def _ollama_complete(messages: list[dict]) -> str:
                 return data.get("message", {}).get("content", "")
     except Exception as exc:
         log.error("Ollama error: %s", exc)
-        return f"[LLM error: {exc}]"
+        return "I'm sorry, I encountered an error processing your request. Please try again."

@@ -56,6 +56,15 @@ async def agent_ws(websocket: WebSocket, token: str = Query(...)):
         return
 
     global _agent_ws
+    # Close any existing agent connection cleanly before accepting the new one
+    existing = _agent_ws
+    if existing is not None:
+        try:
+            await existing.close(code=1001)
+        except Exception:
+            pass
+        _agent_ws = None
+
     await websocket.accept()
     _agent_ws = websocket
     log.info("PC Agent connected.")
@@ -88,6 +97,13 @@ async def client_ws(websocket: WebSocket, token: str = Query(...)):
         return
 
     await websocket.accept()
+    # Close any existing session for this username
+    existing_client = _client_connections.pop(username, None)
+    if existing_client is not None:
+        try:
+            await existing_client.close(code=1001)
+        except Exception:
+            pass
     _client_connections[username] = websocket
     log.info("Client '%s' connected.", username)
 

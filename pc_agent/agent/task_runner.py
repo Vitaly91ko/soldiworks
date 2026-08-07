@@ -127,7 +127,7 @@ class TaskRunner:
 
     async def _ask(self, task_id: str, question: str) -> str:
         question_id = str(uuid.uuid4())
-        fut: asyncio.Future[str] = asyncio.get_event_loop().create_future()
+        fut: asyncio.Future[str] = asyncio.get_running_loop().create_future()
         self._pending_questions[question_id] = fut
 
         await self.client.send({

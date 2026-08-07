@@ -27,7 +27,7 @@ class BackendClient:
         delay = 1.0
         while True:
             try:
-                headers = {"Authorization": f"******"}
+                headers = {"Authorization": "Bearer " + self.token}
                 async with websockets.connect(self.url, extra_headers=headers) as ws:
                     self._ws = ws
                     self._connected.set()

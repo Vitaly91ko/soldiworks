@@ -36,8 +36,55 @@ class SoldiWorksApp extends StatelessWidget {
         ),
         home: initialToken.isEmpty
             ? const LoginScreen()
-            : const MainScreen(),
+            : const _TokenValidator(),
       ),
+    );
+  }
+}
+
+/// Verifies the stored token against the backend before showing MainScreen.
+/// Redirects to LoginScreen on auth failure.
+class _TokenValidator extends StatefulWidget {
+  const _TokenValidator();
+
+  @override
+  State<_TokenValidator> createState() => _TokenValidatorState();
+}
+
+class _TokenValidatorState extends State<_TokenValidator> {
+  @override
+  void initState() {
+    super.initState();
+    _validate();
+  }
+
+  Future<void> _validate() async {
+    final api = context.read<ApiService>();
+    try {
+      // A lightweight authenticated call to verify the token is still valid
+      await api.getChatHistory('default');
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const MainScreen()),
+        );
+      }
+    } catch (_) {
+      // Token is expired or invalid – clear it and go to login
+      await api.logout();
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }

@@ -92,5 +92,13 @@ class FreeCADAgent:
 
     async def run_custom_macro(self, code: str,
                                 output_path: str = "/tmp/custom.FCStd") -> dict:
-        """Execute arbitrary FreeCAD Python code provided by the LLM."""
+        """
+        Execute arbitrary FreeCAD Python code provided by the LLM.
+
+        SECURITY WARNING: This method runs arbitrary Python code on the host
+        machine.  Only call it with code that has been reviewed or explicitly
+        approved by the local user.  The task runner calls this only when the
+        task action 'freecad_macro' is sent; operators should consider
+        restricting who can send tasks via the JWT / AGENT_TOKEN controls.
+        """
         return await self._run_macro(code, output_path)

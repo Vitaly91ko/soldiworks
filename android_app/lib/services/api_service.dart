@@ -13,10 +13,13 @@ class ApiService extends ChangeNotifier {
   String get token => _token;
   bool get isAuthenticated => _token.isNotEmpty;
 
-  Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        if (_token.isNotEmpty) 'Authorization': '******',
-      };
+  Map<String, String> get _headers {
+    const bearer = 'Bearer ';
+    return {
+      'Content-Type': 'application/json',
+      if (_token.isNotEmpty) 'Authorization': bearer + _token,
+    };
+  }
 
   Future<void> login(String username, String password) async {
     final resp = await http.post(

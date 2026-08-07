@@ -1,6 +1,7 @@
 """
 Backend – FastAPI application.
 """
+import os
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -9,6 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
 from app.routers import auth, chat, tasks, knowledge, ws
+
+_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    if o.strip()
+]
 
 
 @asynccontextmanager
@@ -21,7 +28,7 @@ app = FastAPI(title="SoldiWorks AI Backend", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
